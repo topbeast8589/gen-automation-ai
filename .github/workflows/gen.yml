@@ -16,6 +16,7 @@ concurrency:
 jobs:
   gen:
     runs-on: ubuntu-latest
+    timeout-minutes: 90
 
     steps:
       - uses: actions/checkout@v4
@@ -69,11 +70,15 @@ jobs:
           echo "Topic (line $LN): $TOPIC"
 
       - name: Generate
+        timeout-minutes: 75
         env:
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           ZAPIER_MCP_TOKEN: ${{ secrets.ZAPIER_MCP_TOKEN }}
           GH_TOKEN: ${{ github.token }}
           OPENCODE_MODEL: ${{ secrets.GEN_MODEL || 'minimaxai/minimax-m3.1-flash' }}
+          SOFTWARE_GL: "1"
+          QS: "&res=0.6&aa=0&shadow=1024"
+          FPS: "24"
         run: |
           mkdir -p out work/prj-work-out
           PUBLISH_AT="$(python3 - <<'PY'
@@ -94,7 +99,20 @@ jobs:
           export PUBLISH_AT
           echo "Scheduled publish time (UTC): $PUBLISH_AT"
           echo "Using model: $OPENCODE_MODEL"
-          opencode run "TOPIC: $TOPIC. PUBLISH_AT: $PUBLISH_AT. Make one faceless short following AGENTS.md and the faceless-shorts skill. Use all necessary OpenCode tools and functions to complete every step of this agentic task without missing anything."
+          python3 - <<'PY'
+          import os, subprocess
+          topic = os.environ["TOPIC"]
+          publish_at = os.environ["PUBLISH_AT"]
+          prompt_text = (
+              f"TOPIC: {topic}. PUBLISH_AT: {publish_at}. "
+              "URL_FETCH_INSTRUCTION: To fetch details from any targeted URL, always try https://r.jina.ai/${targetUrl} first. "
+              "If r.jina.ai returns any error (HTTP error, timeout, rate limit, or empty/error content), "
+              "fall back to a normal webfetch request for ${targetUrl}. "
+              "Make one faceless short following AGENTS.md and the faceless-shorts skill. "
+              "Use all necessary OpenCode tools and functions to complete every step of this agentic task without missing anything."
+          )
+          subprocess.run(["opencode", "run", prompt_text], check=True)
+          PY
 
       - name: Validate video
         id: validate
@@ -150,12 +168,26 @@ jobs:
             echo "::warning::Queue changed during the run; leaving it untouched."
             exit 0
           fi
-          echo "$(date -u +%F) | $TOPIC" >> done.txt
+          TODAY_IST="$(python3 -c 'from datetime import datetime; from zoneinfo import ZoneInfo; print(datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d"))')"
+          python3 - <<'PY'
+          import os
+          from pathlib import Path
+          from datetime import datetime
+          from zoneinfo import ZoneInfo
+
+          today_ist = datetime.now(ZoneInfo("Asia/Kolkata")).strftime("%Y-%m-%d")
+          p = Path("done.txt")
+          if p.exists() and p.stat().st_size > 0 and not p.read_bytes().endswith(b"\n"):
+              with p.open("ab") as f:
+                  f.write(b"\n")
+          with p.open("a", encoding="utf-8", newline="\n") as f:
+              f.write(f"{today_ist} | {os.environ['TOPIC']}\n")
+          PY
           sed -i "${TOPIC_LN}d" topics.txt
           git config user.name github-actions
           git config user.email actions@github.com
           git add topics.txt done.txt
-          git commit -m "topic done: $(date -u +%F)"
+          git commit -m "topic done: ${TODAY_IST}"
           for i in 1 2 3; do
             git pull --rebase --autostash && git push && exit 0
             git rebase --abort 2>/dev/null || true

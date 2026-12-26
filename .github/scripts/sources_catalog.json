@@ -1,0 +1,422 @@
+{
+  "schema_version": "1.0",
+  "timezone": "Asia/Kolkata",
+  "freshness_window_days": 7,
+  "reader_proxy_template": "https://r.jina.ai/{target_url}",
+  "sec_user_agent": "opencode-gen-automation/1.0 (investigative-news-pipeline@example.com)",
+  "sec_min_interval_seconds": 0.25,
+  "categories": {
+    "A": {
+      "label": "CEO warnings and unexpected admissions",
+      "keywords": [
+        "warn", "warning", "admit", "admits", "admitted", "fears", "fear",
+        "regulate", "regulation", "superintelligence", "existential",
+        "uncontrollable", "reverse", "reversal", "outperform", "cannot evaluate",
+        "hard to control", "surpass", "wrong threat", "alarm"
+      ]
+    },
+    "B": {
+      "label": "Internal company disclosures",
+      "keywords": [
+        "system card", "safety report", "internal memo", "leaked", "disclosure",
+        "red team", "red-team", "pre-deployment", "whistleblower", "safety council",
+        "delayed release", "withheld", "vulnerability", "incident report",
+        "policy change", "preparedness", "model card", "evaluation report"
+      ]
+    },
+    "C": {
+      "label": "AI and the future of employment",
+      "keywords": [
+        "layoff", "layoffs", "workforce", "headcount", "job cut", "job cuts",
+        "restructur", "replacing", "replaced", "automating", "automation",
+        "union", "strike", "department", "hiring freeze", "displacement",
+        "workers", "white-collar", "eliminate roles"
+      ]
+    },
+    "D": {
+      "label": "AI safety and loss of control",
+      "keywords": [
+        "autonomous", "scheming", "deception", "deceptive", "sandbagging",
+        "self-improv", "self-replicat", "unintended", "goal pursuit", "rogue",
+        "misalignment", "guardrail", "jailbreak", "bypass", "containment",
+        "cyberattack", "hacking", "exploit", "loss of control", "oversight",
+        "eval failure", "agent incident", "escaped", "resign", "departed safety"
+      ]
+    },
+    "E": {
+      "label": "Corporate conflicts and controversies",
+      "keywords": [
+        "lawsuit", "sued", "sues", "antitrust", "copyright", "court", "filing",
+        "unsealed", "subpoena", "investigation", "investigating", "ftc", "doj",
+        "sec", "whistleblower", "allegation", "alleged", "board", "dispute",
+        "departure", "resigned", "rebellion", "moderation", "deepfake",
+        "non-consensual", "liability", "wrongful death", "sanction", "fine"
+      ]
+    },
+    "F": {
+      "label": "Power, money, and geopolitics in the AI race",
+      "keywords": [
+        "export control", "export-control", "smuggl", "tariff", "sanction",
+        "data center", "data-center", "nuclear", "power grid", "gpu", "chip",
+        "semiconductor", "tsmc", "asml", "sovereign", "pentagon", "defense",
+        "military", "intelligence", "contract", "billion", "compute", "energy",
+        "monopoly", "capex", "burn rate", "earnings", "geopolit"
+      ]
+    }
+  },
+  "core_actors": [
+    "OpenAI", "Sam Altman", "Anthropic", "Dario Amodei", "Google DeepMind",
+    "DeepMind", "Sundar Pichai", "Demis Hassabis", "xAI", "Elon Musk",
+    "Meta", "Mark Zuckerberg", "Microsoft", "Satya Nadella",
+    "Mustafa Suleyman", "NVIDIA", "Jensen Huang", "Bill Gates",
+    "Reid Hoffman", "Barack Obama", "Safe Superintelligence", "SSI",
+    "Ilya Sutskever", "Mistral", "Perplexity", "Scale AI", "CoreWeave",
+    "TSMC", "ASML", "NIST", "AISIC", "UK AISI", "FTC", "DOJ", "SEC",
+    "EU AI Office", "Pentagon"
+  ],
+  "anti_trope_patterns": [
+    "\\btop\\s+\\d+\\s+ai\\s+tools\\b",
+    "\\bwill\\s+ai\\s+take\\s+over\\s+the\\s+world\\b",
+    "\\bis\\s+ai\\s+replacing\\s+human\\s+jobs\\s*\\?$",
+    "\\bwill\\s+robots\\s+become\\s+smarter\\b",
+    "\\bis\\s+ai\\s+dangerous\\s*\\?$",
+    "\\bwhat\\s+happens\\s+when\\s+ai\\s+becomes\\s+powerful\\b",
+    "\\bai\\s+is\\s+changing\\s+everything\\b",
+    "\\bhow\\s+to\\s+use\\s+chatgpt\\b",
+    "\\bbest\\s+ai\\s+apps\\b",
+    "\\bprompt\\s+engineering\\s+guide\\b"
+  ],
+  "feeds": [
+    {
+      "id": "openai-news",
+      "name": "OpenAI News",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://openai.com/news/rss.xml",
+      "publisher": "OpenAI"
+    },
+    {
+      "id": "anthropic-news",
+      "name": "Anthropic News",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "html_index",
+      "url": "https://www.anthropic.com/news",
+      "publisher": "Anthropic"
+    },
+    {
+      "id": "google-ai-blog",
+      "name": "Google AI Blog",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://blog.google/technology/ai/rss/",
+      "publisher": "Google"
+    },
+    {
+      "id": "deepmind-blog",
+      "name": "Google DeepMind Blog",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://deepmind.google/blog/rss.xml",
+      "publisher": "Google DeepMind"
+    },
+    {
+      "id": "microsoft-blog",
+      "name": "Microsoft Official Blog",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://blogs.microsoft.com/feed/",
+      "publisher": "Microsoft"
+    },
+    {
+      "id": "microsoft-msrc",
+      "name": "Microsoft Security Response Center",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://msrc.microsoft.com/blog/feed/",
+      "publisher": "Microsoft MSRC"
+    },
+    {
+      "id": "nvidia-newsroom",
+      "name": "NVIDIA Newsroom",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://nvidianews.nvidia.com/releases.xml",
+      "publisher": "NVIDIA"
+    },
+    {
+      "id": "nvidia-dev-blog",
+      "name": "NVIDIA Technical Blog",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://developer.nvidia.com/blog/feed",
+      "publisher": "NVIDIA"
+    },
+    {
+      "id": "meta-ai-blog",
+      "name": "Meta AI Blog",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "html_index",
+      "url": "https://ai.meta.com/blog/",
+      "publisher": "Meta"
+    },
+    {
+      "id": "xai-news",
+      "name": "xAI News",
+      "tier": "1A",
+      "source_tier": "primary",
+      "format": "html_index",
+      "url": "https://x.ai/news",
+      "publisher": "xAI"
+    },
+    {
+      "id": "arxiv-ai-safety",
+      "name": "arXiv CS AI/CL/CY/CR",
+      "tier": "1B",
+      "source_tier": "primary",
+      "format": "atom",
+      "url": "http://export.arxiv.org/api/query?search_query=(cat:cs.AI+OR+cat:cs.CL+OR+cat:cs.CY+OR+cat:cs.CR)+AND+(all:safety+OR+all:deception+OR+all:alignment+OR+all:autonomous+OR+all:agent+OR+all:cyber+OR+all:labor)&sortBy=submittedDate&sortOrder=descending&max_results=30",
+      "publisher": "arXiv"
+    },
+    {
+      "id": "sec-nvidia-8k",
+      "name": "SEC EDGAR NVIDIA 8-K",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "atom",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001045810&type=8-K&owner=exclude&count=10&output=atom",
+      "publisher": "SEC EDGAR",
+      "is_sec": true
+    },
+    {
+      "id": "sec-msft-8k",
+      "name": "SEC EDGAR Microsoft 8-K",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "atom",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0000789019&type=8-K&owner=exclude&count=10&output=atom",
+      "publisher": "SEC EDGAR",
+      "is_sec": true
+    },
+    {
+      "id": "sec-meta-8k",
+      "name": "SEC EDGAR Meta 8-K",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "atom",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001326801&type=8-K&owner=exclude&count=10&output=atom",
+      "publisher": "SEC EDGAR",
+      "is_sec": true
+    },
+    {
+      "id": "sec-googl-8k",
+      "name": "SEC EDGAR Alphabet 8-K",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "atom",
+      "url": "https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=0001652044&type=8-K&owner=exclude&count=10&output=atom",
+      "publisher": "SEC EDGAR",
+      "is_sec": true
+    },
+    {
+      "id": "ftc-press",
+      "name": "FTC Press Releases",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://www.ftc.gov/feeds/press-release.xml",
+      "publisher": "FTC"
+    },
+    {
+      "id": "doj-news",
+      "name": "DOJ News Releases",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://www.justice.gov/feeds/opa/justice-news.xml",
+      "publisher": "US DOJ"
+    },
+    {
+      "id": "eu-digital-strategy",
+      "name": "EC Digital Strategy / EU AI Office",
+      "tier": "1C",
+      "source_tier": "primary",
+      "format": "rss",
+      "url": "https://digital-strategy.ec.europa.eu/en/rss.xml",
+      "publisher": "European Commission"
+    },
+    {
+      "id": "mit-tech-review",
+      "name": "MIT Technology Review",
+      "tier": "2A",
+      "source_tier": "independent_reporting",
+      "format": "rss",
+      "url": "https://www.technologyreview.com/feed/",
+      "publisher": "MIT Technology Review"
+    },
+    {
+      "id": "ars-technica",
+      "name": "Ars Technica",
+      "tier": "2A",
+      "source_tier": "independent_reporting",
+      "format": "rss",
+      "url": "https://feeds.arstechnica.com/arstechnica/technology-lab",
+      "publisher": "Ars Technica"
+    },
+    {
+      "id": "wired-ai",
+      "name": "Wired AI",
+      "tier": "2A",
+      "source_tier": "independent_reporting",
+      "format": "rss",
+      "url": "https://www.wired.com/feed/category/ai/latest/rss",
+      "publisher": "Wired"
+    },
+    {
+      "id": "theverge-ai",
+      "name": "The Verge AI",
+      "tier": "2A",
+      "source_tier": "independent_reporting",
+      "format": "rss",
+      "url": "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml",
+      "publisher": "The Verge"
+    },
+    {
+      "id": "techcrunch-ai",
+      "name": "TechCrunch AI",
+      "tier": "2A",
+      "source_tier": "independent_reporting",
+      "format": "rss",
+      "url": "https://techcrunch.com/category/artificial-intelligence/feed/",
+      "publisher": "TechCrunch"
+    },
+    {
+      "id": "404-media",
+      "name": "404 Media",
+      "tier": "2A",
+      "source_tier": "independent_reporting",
+      "format": "rss",
+      "url": "https://www.404media.co/rss/",
+      "publisher": "404 Media"
+    },
+    {
+      "id": "gdelt-ai-doc",
+      "name": "GDELT 2.0 AI Investigative Discovery",
+      "tier": "2B",
+      "source_tier": "discovery_only",
+      "format": "gdelt_json",
+      "url": "https://api.gdeltproject.org/api/v2/doc/doc?query=(OpenAI+OR+Anthropic+OR+DeepMind+OR+xAI+OR+Nvidia+OR+%22Sam+Altman%22+OR+%22Dario+Amodei%22)+AND+(safety+OR+warning+OR+lawsuit+OR+whistleblower+OR+layoff+OR+regulate+OR+security+OR+disclosure)&mode=artlist&maxrecords=30&timespan=7d&format=json",
+      "publisher": "GDELT"
+    },
+    {
+      "id": "hn-algolia-ai",
+      "name": "Hacker News Algolia AI Discovery",
+      "tier": "2B",
+      "source_tier": "discovery_only",
+      "format": "hn_algolia_json",
+      "url": "https://hn.algolia.com/api/v1/search_by_date?query=AI&tags=story&hitsPerPage=40",
+      "publisher": "Hacker News"
+    }
+  ],
+  "discovery_queries": [
+    "OpenAI safety incident OR agent OR whistleblower OR lawsuit",
+    "Anthropic safety report OR researchers OR disclosure OR warning",
+    "Elon Musk xAI AI prediction OR lawsuit OR regulation",
+    "Microsoft Satya Nadella OR Mustafa Suleyman AI security OR layoffs",
+    "Google DeepMind AI safety OR defense OR antitrust",
+    "NVIDIA export controls OR chip OR data center AI race",
+    "Sam Altman AI federal regulator OR Congress OR warning",
+    "AI layoffs workforce reduction OR whistleblower departure"
+  ],
+  "blocklist_domains": [
+    "msn.com",
+    "news.google.com",
+    "medium.com",
+    "analyticsindiamag.com",
+    "marktechpost.com",
+    "benzinga.com",
+    "tipranks.com",
+    "cryptopolitan.com",
+    "watcher.guru",
+    "coinpedia.org",
+    "gizbot.com",
+    "bgr.com",
+    "reddit.com",
+    "x.com",
+    "twitter.com",
+    "facebook.com",
+    "linkedin.com",
+    "tiktok.com",
+    "youtube.com",
+    "youtu.be",
+    "pinterest.com"
+  ],
+  "official_newsroom_domains": {
+    "openai": "https://openai.com/news/rss.xml",
+    "anthropic": "https://www.anthropic.com/news",
+    "google": "https://blog.google/technology/ai/rss/",
+    "deepmind": "https://deepmind.google/blog/rss.xml",
+    "microsoft": "https://blogs.microsoft.com/feed/",
+    "nvidia": "https://nvidianews.nvidia.com/releases.xml",
+    "meta": "https://ai.meta.com/blog/",
+    "xai": "https://x.ai/news"
+  },
+  "night_file_primitives": [
+    "SETS.corridor",
+    "SETS.houseNight",
+    "SETS.caseWall",
+    "SETS.planeCabin",
+    "SETS.witnessMat",
+    "SETS.subjectMat",
+    "SETS.lightCone",
+    "THREE.Scene",
+    "Human({ face: false })",
+    "setAllMaterial",
+    "K.caseFile",
+    "K.polaroid",
+    "K.clock",
+    "K.cassette",
+    "K.marker",
+    "K.redacted",
+    "K.redCircle",
+    "K.dateStamp",
+    "K.captionMono",
+    "K.filmLook",
+    "E.render",
+    "music: 'tension'"
+  ],
+  "scoring": {
+    "weights": {
+      "freshness": 0.15,
+      "evidence_strength": 0.18,
+      "significance": 0.15,
+      "surprise": 0.14,
+      "novelty": 0.12,
+      "curiosity_gap": 0.12,
+      "visual_potential": 0.08,
+      "audience_relevance": 0.06
+    },
+    "hard_floors": {
+      "freshness": 6.0,
+      "evidence_strength": 7.0,
+      "significance": 6.0,
+      "surprise": 6.0,
+      "novelty": 5.0,
+      "curiosity_gap": 6.0,
+      "visual_potential": 5.0,
+      "audience_relevance": 5.0
+    },
+    "composite_min": 70.0,
+    "max_selected": 5,
+    "target_pool_min": 10,
+    "target_pool_max": 15
+  }
+}

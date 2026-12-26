@@ -6,8 +6,8 @@ on:
   workflow_dispatch:
     inputs:
       count:
-        description: "How many topics to add"
-        default: "10"
+        description: "Max qualifying topics to add"
+        default: "5"
       force:
         description: "Refill even if the queue is healthy"
         type: boolean
@@ -23,7 +23,7 @@ concurrency:
 jobs:
   refill:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
 
@@ -32,16 +32,33 @@ jobs:
           python-version: "3.11"
 
       - name: Refill topics
-        timeout-minutes: 20
+        timeout-minutes: 12
         env:
-          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-          REFILL_MODEL: ${{ secrets.REFILL_MODEL || 'qwen/qwen3.8-27b' }}
-          GROQ_MODEL: ${{ secrets.REFILL_MODEL || 'qwen/qwen3.8-27b' }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          OPENCODE_MODEL: ${{ secrets.GEN_MODEL || 'minimaxai/minimax-m3.1-flash' }}
           PYTHONUNBUFFERED: "1"
-          COUNT: ${{ inputs.count || '10' }}
+          COUNT: ${{ inputs.count || '5' }}
           FORCE: ${{ inputs.force || 'false' }}
           MIN_PENDING: "6"
-        run: python -u .github/scripts/refill_topics.py
+        run: |
+          mkdir -p work
+          python -u .github/scripts/discover_topics.py \
+            --append-topics \
+            --topics-file topics.txt \
+            --done-file done.txt \
+            --out-json work/topic_dossier.json \
+            --out-md work/topic_dossier.md
+
+      - name: Upload refill dossier artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refill-dossier-${{ github.run_id }}
+          path: |
+            work/topic_dossier.json
+            work/topic_dossier.md
+          if-no-files-found: ignore
+          retention-days: 7
 
       - name: Commit new topics
         run: |
