@@ -484,7 +484,7 @@ class TestDiscoverTopics(unittest.TestCase):
         self.assertIn("SOFTWARE_GL: \"1\"", gen_yml)
         self.assertIn("https://r.jina.ai/${targetUrl}", gen_yml)
         self.assertIn("https://r.jina.ai/${targetUrl}", agents_md)
-        self.assertIn("Style: night-file only.", agents_md)
+        self.assertIn("Style: tall-tale only.", agents_md)
         self.assertIn("max 8 webfetch calls", agents_md)
         self.assertIn("Never edit topics.txt or done.txt.", agents_md)
         self.assertIn("Length 35-40 s (95-110 words). Voice am_michael. Built-in music.", agents_md)

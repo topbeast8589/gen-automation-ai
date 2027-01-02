@@ -5,7 +5,7 @@
 - Topic: use TOPIC from the prompt. It is the video topic.
 - Verify and inspect sources as needed: max 8 webfetch calls (prioritizing primary sources). To fetch details from any targeted URL, always try https://r.jina.ai/${targetUrl} first. If r.jina.ai returns any error (HTTP error, timeout, rate limit, or empty/error content), fall back to a normal OpenCode webfetch request on the raw target URL. If both fail (e.g., 403/paywall), never retry that URL; try another reliable source. NEVER invent facts, statistics, leaks, quotes, or fall back to model memory for unverified recent claims. List the verified sources with URLs and Asia/Kolkata event/publication dates in script.json "sources".
 - Never edit topics.txt or done.txt.
-- Style: night-file only. Length 35-40 s (95-110 words). Voice am_michael. Built-in music.
+- Style: tall-tale only. Length 35-40 s (95-110 words). Voice am_michael. Built-in music.
 - No gore.
 - The model cannot view images. Never open JPG/PNG. No contact-sheet QA.
 - Run `node tools/capture.mjs check` (must say CHECK OK), fix only the errors it reports.
