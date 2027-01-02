@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
-"""Live AI investigative news topic discovery, verification, scoring, and dossier engine.
+"""Animal & pet behavior/facts topic discovery, verification, scoring, and dossier engine.
 
-Uses Python 3.11 stdlib only, unauthenticated public feeds/endpoints,
+Uses Python 3.11 stdlib only, unauthenticated public science/animal feeds,
 reader-first fetching via https://r.jina.ai/{target_url} with direct HTTP fallback,
 and NVIDIA NIM (NVIDIA_API_KEY) for bounded structured synthesis/scoring.
+Evergreen by default (freshness window optional via sources_catalog.json).
 Zero new paid API keys. GROQ_API_KEY is never used.
 """
 from __future__ import annotations
@@ -56,8 +57,7 @@ PAYWALL_MARKERS = re.compile(
     re.IGNORECASE,
 )
 DISALLOWED_VISUAL_RE = re.compile(
-    r"\b(gore|blood splatter|corpse|mutilat|weapon|gunshot|stabbing|sunlit room|"
-    r"happy cartoon|detailed human face|close-up face|smiling portrait)\b",
+    r"\b(gore|blood splatter|corpse|mutilat|weapon|gunshot|stabbing|dismember)\b",
     re.IGNORECASE,
 )
 STOPWORDS = {
@@ -823,12 +823,13 @@ def ingest_feeds(catalog: dict[str, Any], fetcher: SourceFetcher, ref_now_ist: d
     collected: list[FeedItem] = []
     seen_urls: set[str] = set()
 
+    enforce_freshness = bool(catalog.get("enforce_freshness_window", False))
     for feed in catalog.get("feeds", []):
         fmt = feed.get("format", "rss")
         url = feed.get("url", "")
         if not url:
             continue
-        if fmt == "hn_algolia_json":
+        if fmt == "hn_algolia_json" and enforce_freshness:
             cutoff_ts = int((ref_now_ist - timedelta(days=7)).timestamp())
             url = f"{url}&numericFilters=created_at_i>{cutoff_ts}"
 
@@ -935,7 +936,8 @@ def validate_topic_dossier_item(
     ref_now_ist: datetime,
     inspected_texts: list[str] | None = None,
 ) -> tuple[bool, list[str]]:
-    """Deterministic validation of all A-H schema fields, dates, word count, quotes & NIGHT-FILE primitives."""
+    """Deterministic validation of all A-H schema fields, dates, word count, quotes & style primitives."""
+    enforce_freshness = bool(catalog.get("enforce_freshness_window", False))
     errs: list[str] = []
     if not (topic.get("A_story_title") or "").strip():
         errs.append("missing A_story_title")
@@ -973,7 +975,7 @@ def validate_topic_dossier_item(
                 if not (src.get(field) or "").strip():
                     errs.append(f"G_sources[{i}] missing {field}")
             ev_dt = parse_to_ist(src.get("event_or_disclosure_date_ist"))
-            if i == 0 and not is_within_rolling_7d_ist(ev_dt, ref_now_ist):
+            if enforce_freshness and i == 0 and not is_within_rolling_7d_ist(ev_dt, ref_now_ist):
                 errs.append(f"G_sources[0] event_or_disclosure_date_ist outside 7d IST window")
             for qobj in src.get("verbatim_quotes_verified") or []:
                 if not qobj.get("verified"):
@@ -989,10 +991,18 @@ def validate_topic_dossier_item(
         if not ok_q:
             errs.append(f"FAIL_UNVERIFIED_QUOTE: {failed_q}")
 
-    visuals = topic.get("H_night_file_visual_opportunities") or []
-    allowed_prims = set(catalog.get("night_file_primitives", []))
+    visuals = (
+        topic.get("H_tall_tale_visual_opportunities")
+        or topic.get("H_night_file_visual_opportunities")
+        or []
+    )
+    allowed_prims = set(
+        catalog.get("tall_tale_primitives")
+        or catalog.get("night_file_primitives")
+        or []
+    )
     if not isinstance(visuals, list) or len(visuals) != 5:
-        errs.append("H_night_file_visual_opportunities must have exactly 5 entries")
+        errs.append("H visual opportunities must have exactly 5 entries")
     else:
         for i, vis in enumerate(visuals):
             concept = (vis.get("visual_concept") or "").strip()
@@ -1002,7 +1012,7 @@ def validate_topic_dossier_item(
             if DISALLOWED_VISUAL_RE.search(concept):
                 errs.append(f"H[{i}] contains disallowed visual element")
             if not prims or not any(any(ap in p for ap in allowed_prims) for p in prims):
-                errs.append(f"H[{i}] lacks valid night-file engine primitives")
+                errs.append(f"H[{i}] lacks valid style engine primitives")
 
     return len(errs) == 0, errs
 
@@ -1044,9 +1054,9 @@ def call_nvidia_json(prompt: str, api_key: str, model: str) -> dict[str, Any] | 
             {
                 "role": "system",
                 "content": (
-                    "You are an investigative AI news editor for NIGHT-FILE. "
+                    "You are an upbeat, science-backed animal & pet behavior storyteller for TALL-TALE. "
                     "Use ONLY the provided verified source excerpts and dates. "
-                    "NEVER invent statistics, quotes, URLs, leaks, or dates. "
+                    "NEVER invent statistics, studies, quotes, URLs, or dates. "
                     "Return valid JSON only."
                 ),
             },
@@ -1112,7 +1122,7 @@ def _build_synthesis_prompt(candidate: dict[str, Any], ref_now_ist: datetime) ->
         "E_central_curiosity,\n"
         "F_story_progression (array of exactly 5 strings: Opening, Context, Revelation, Conflict, Payoff),\n"
         "G_reliability_notes (array of strings matching Source 1..N order describing reliability and limitations),\n"
-        "H_night_file_visual_opportunities (array of exactly 5 objects: step_ref 1..5, visual_concept, engine_primitives using ONLY SETS.corridor, SETS.houseNight, SETS.caseWall, SETS.planeCabin, SETS.witnessMat, SETS.subjectMat, SETS.lightCone, THREE.Scene, Human({ face: false }), setAllMaterial, K.caseFile, K.polaroid, K.clock, K.cassette, K.marker, K.redacted, K.redCircle, K.dateStamp, K.captionMono, E.render, music: 'tension')."
+        "H_tall_tale_visual_opportunities (array of exactly 5 objects: step_ref 1..5, visual_concept, engine_primitives using ONLY Toon, drawToon, PROPS, world.mainStreet, world.interior, world.meadow, snapshot, captionText, E.render, music: 'bounce')."
     )
 
 
@@ -1158,7 +1168,7 @@ def evaluate_candidate_cluster(
             res.text, res.pub_dates, item.published_raw, item.event_date_hint,
             source_tier=eff_tier, ref_now_ist=ref_now_ist,
         )
-        if not is_within_rolling_7d_ist(ev_dt, ref_now_ist):
+        if bool(catalog.get("enforce_freshness_window", False)) and not is_within_rolling_7d_ist(ev_dt, ref_now_ist):
             audit_log["rejected_outside_7d"] += 1
             return None
         inspected_sources.append({
@@ -1260,7 +1270,7 @@ def evaluate_candidate_cluster(
         "F_story_progression": synth.get("F_story_progression") or [],
         "G_sources": g_sources,
         "subject_response": subject_resp,
-        "H_night_file_visual_opportunities": synth.get("H_night_file_visual_opportunities") or [],
+        "H_tall_tale_visual_opportunities": synth.get("H_tall_tale_visual_opportunities") or synth.get("H_night_file_visual_opportunities") or [],
     }
     valid_ok, valid_errs = validate_topic_dossier_item(topic, catalog, ref_now_ist, inspected_texts)
     if not valid_ok:
@@ -1403,10 +1413,10 @@ def audit_baseline_leads(
 
 def render_dossier_markdown(dossier: dict[str, Any]) -> str:
     lines = [
-        "# AI Investigative News Topic Dossier (NIGHT-FILE)",
+        "# Animal & Pet Behavior Topic Dossier (TALL-TALE)",
         "",
         f"- **Generated (IST):** `{dossier['generated_at_ist']}`",
-        f"- **Rolling 7-day window (IST):** `{dossier['window_start_ist']}` to `{dossier['window_end_ist']}`",
+        f"- **Freshness mode:** {'Rolling 7-day window' if dossier.get('enforce_freshness_window') else 'Evergreen (no 7-day limit)'}",
         f"- **Candidate pool size:** {dossier['candidate_pool_size']}",
         f"- **Qualified / Selected:** {dossier['qualified_count']} / {dossier['selected_count']}",
     ]
@@ -1453,9 +1463,9 @@ def render_dossier_markdown(dossier: dict[str, Any]) -> str:
             "",
             f"**Subject response (`{resp.get('status', '')}`):** {resp.get('summary', '')}",
             "",
-            "### H. Cinematic Visual Opportunities (NIGHT-FILE)",
+            "### H. Visual Opportunities (TALL-TALE)",
         ])
-        for vis in t["H_night_file_visual_opportunities"]:
+        for vis in (t.get("H_tall_tale_visual_opportunities") or t.get("H_night_file_visual_opportunities") or []):
             prims = ", ".join(f"`{p}`" for p in vis.get("engine_primitives", []))
             lines.append(f"{vis.get('step_ref', '')}. {vis.get('visual_concept', '')} ({prims})")
         lines.append("")
@@ -1549,10 +1559,11 @@ def run_discovery(
 
     halted_reason = None
     if not selected:
-        halted_reason = "No qualifying AI investigative topics met the 7-day IST and quality thresholds."
+        halted_reason = "No qualifying animal & pet behavior topics met the verification and quality thresholds."
 
     return {
-        "schema_version": "1.0",
+        "schema_version": "2.0",
+        "enforce_freshness_window": bool(catalog.get("enforce_freshness_window", False)),
         "generated_at_ist": ref_now.isoformat(),
         "window_start_ist": window_start.isoformat(),
         "window_end_ist": ref_now.isoformat(),
@@ -1566,7 +1577,7 @@ def run_discovery(
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="AI Investigative News Topic Engine (NIGHT-FILE)")
+    parser = argparse.ArgumentParser(description="Animal & Pet Behavior Topic Engine (TALL-TALE)")
     parser.add_argument("--catalog", type=Path, default=DEFAULT_CATALOG_PATH)
     parser.add_argument("--done-file", type=Path, default=Path("done.txt"))
     parser.add_argument("--topics-file", type=Path, default=Path("topics.txt"))
